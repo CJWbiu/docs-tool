@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="cloud_computing_overview">
+  <title>云计算概述</title>
+  <shortdesc>云计算是一种通过网络按需提供可配置计算资源的模式。</shortdesc>
+  <conbody>
+    <p>云计算的核心特征包括：</p>
+    <ul>
+      <li>按需自助伏务</li>
+      <li>广泛网络接入</li>
+      <li>资源池化</li>
+      <li>快速弹性伸缩</li>
+      <li>可计量服务</li>
+    </ul>
+    <section>
+      <title>部署模式</title>
+      <p>常见的云部署模式包括公有云、私有云、混合云和社区云。</p>
+    </section>
+  </conbody>
+</concept>

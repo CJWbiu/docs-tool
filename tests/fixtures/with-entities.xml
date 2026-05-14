@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<concept id="entities_demo">
+  <title>实体引用示例</title>
+  <conbody>
+    <p>HTML 中的 &lt;br&gt; 表示换行；&amp; 表示与符号；&quot;hello&quot; 是引号包裹的字符串。</p>
+    <p>常见的特舒字符需要转义：&lt;、&gt;、&amp;、&apos;、&quot;。</p>
+    <section>
+      <title>注意事项</title>
+      <p>编写文档时，请确认转义符号使用正确，否则可能导致解析失败。</p>
+    </section>
+  </conbody>
+</concept>

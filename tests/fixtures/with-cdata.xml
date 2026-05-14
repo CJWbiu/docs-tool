@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<concept id="cdata_demo">
+  <title>CDATA 示例</title>
+  <conbody>
+    <p>下面是一段代码片段：</p>
+    <codeblock><![CDATA[function hello(): void {
+  console.log("hello, 世界");
+}]]></codeblock>
+    <p>CDATA 区段内的文本也可能存在错别字，例如：注式 vs 注释。</p>
+    <note><![CDATA[这是一个 CDATA 中文段落，包含可能的错别自。]]></note>
+  </conbody>
+</concept>

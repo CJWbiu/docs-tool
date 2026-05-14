@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.vite/
+.DS_Store
+*.log
+.env
+.env.local
+
+server/data/uploads/
+server/data/store.json
+server/data/rejections.json
+server/data/config.json

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+pnpm-lock.yaml
+server/data/uploads/
+server/data/store.json
+server/data/rejections.json
+server/data/config.json
+tests/fixtures/

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 顶级注释：本文件用于测试混合场景 -->
+<concept id="mixed_demo" xml:lang="zh-CN">
+  <title>混合场景示例</title>
+  <!-- 这里是一段开发者注释，不应被检测 -->
+  <conbody>
+    <p>本段落包含 <b>加粗</b> 与 <i>斜体</i> 元素，其中可能藏有错别子。</p>
+    <p>下面包含 PI 与混合内容：<?proc-instruction param="value"?> 这是 PI 后的文字。</p>
+    <section id="sec1">
+      <title>第一节</title>
+      <p>正常段落一。</p>
+      <p>段落二，错别字示例：按需自助伏务，需要修证。</p>
+    </section>
+    <section id="sec2">
+      <title>第二节</title>
+      <p>这里有一段 &amp; 实体测试。</p>
+    </section>
+  </conbody>
+</concept>

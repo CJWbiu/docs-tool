@@ -1,0 +1,42 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug Server (tsx)",
+      "runtimeExecutable": "${workspaceFolder}/server/node_modules/.bin/tsx",
+      "runtimeArgs": ["--inspect"],
+      "args": ["${workspaceFolder}/server/src/server.ts"],
+      "cwd": "${workspaceFolder}/server",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug Server (tsx watch)",
+      "runtimeExecutable": "${workspaceFolder}/server/node_modules/.bin/tsx",
+      "runtimeArgs": ["watch", "--inspect"],
+      "args": ["${workspaceFolder}/server/src/server.ts"],
+      "cwd": "${workspaceFolder}/server",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    {
+      "type": "node",
+      "request": "attach",
+      "name": "Attach to Server",
+      "port": 9229,
+      "cwd": "${workspaceFolder}/server",
+      "skipFiles": ["<node_internals>/**"],
+      "restart": true
+    }
+  ]
+}
