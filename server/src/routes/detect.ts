@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z, ZodError } from 'zod';
 import type { Dispatcher } from 'undici';
-import { getConfig } from '../config.js';
+import { getConfig, resolveConfig } from '../config.js';
 import { HttpError } from '../middleware/error.js';
 import { createJob, runJob, snapshot } from '../services/jobRunner.js';
 import { getJob, putJob } from '../store/jobStore.js';
@@ -26,10 +26,11 @@ export function createDetectRouter(opts: DetectRouterOpts): Router {
     try {
       const body = StartJobSchema.parse(req.body);
       const config = await getConfig();
+      const resolved = resolveConfig(config);
       const job = createJob(body.jobId, body.files);
       putJob(job);
       // 异步运行，不阻塞 HTTP 响应
-      void runJob(job, { uploadsBase: opts.uploadsBase, config, dispatcher: opts.dispatcher });
+      void runJob(job, { uploadsBase: opts.uploadsBase, config: resolved, dispatcher: opts.dispatcher });
       res.status(202).json({ id: job.id });
     } catch (err) {
       if (err instanceof ZodError) {

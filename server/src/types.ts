@@ -1,12 +1,37 @@
 export type LlmProvider = 'ollama' | 'openai' | 'deepseek';
 
+/** 单个 LLM 提供方的配置。 */
+export interface LlmProviderConfig {
+  model: string;
+  /** Ollama 专用：服务地址。 */
+  url?: string;
+  /** OpenAI/DeepSeek 专用：API 基础地址。 */
+  baseUrl?: string;
+  /** OpenAI/DeepSeek 专用：API key。 */
+  apiKey?: string;
+}
+
+/** 多提供方持久化配置。 */
 export interface Config {
-  /** 选择哪个 LLM provider。 */
+  /** 当前激活的提供方。 */
+  currentProvider: LlmProvider;
+  /** 每个提供方的独立配置。 */
+  providers: Record<LlmProvider, LlmProviderConfig>;
+  structuralTags: string[];
+  maxChunkChars: number;
+  maxConcurrentFiles: number;
+  requestTimeoutMs: number;
+  retries: number;
+}
+
+/**
+ * 由 Config 解析出的运行时扁平配置，供 jobRunner、LLM 调用等消费。
+ * 保持与旧版 Config 接口兼容。
+ */
+export interface ResolvedConfig {
   provider: LlmProvider;
   ollamaUrl: string;
-  /** OpenAI / DeepSeek 等兼容服务的基础地址。 */
   openaiBaseUrl: string;
-  /** OpenAI / DeepSeek API key。自托管兼容服务允许为空。 */
   openaiApiKey: string;
   model: string;
   structuralTags: string[];

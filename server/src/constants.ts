@@ -5,11 +5,23 @@ export const DEEPSEEK_BASE_URL = 'https://api.deepseek.com';
 export const DEEPSEEK_DEFAULT_MODEL = 'deepseek-v4-flash';
 
 export const DEFAULT_CONFIG: Config = {
-  provider: 'ollama',
-  ollamaUrl: 'http://127.0.0.1:11434',
-  openaiBaseUrl: 'https://api.openai.com/v1',
-  openaiApiKey: '',
-  model: 'qwen2.5-coder:1.5b',
+  currentProvider: 'ollama',
+  providers: {
+    ollama: {
+      model: 'qwen2.5-coder:1.5b',
+      url: 'http://127.0.0.1:11434',
+    },
+    deepseek: {
+      model: 'deepseek-v4-flash',
+      baseUrl: 'https://api.deepseek.com',
+      apiKey: '',
+    },
+    openai: {
+      model: 'gpt-4o-mini',
+      baseUrl: 'https://api.openai.com/v1',
+      apiKey: '',
+    },
+  },
   structuralTags: [
     'section',
     'conbody',

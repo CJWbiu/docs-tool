@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { request as undiciRequest } from 'undici';
-import { getConfig, updateConfig } from '../config.js';
+import { getConfig, updateConfig, resolveConfig } from '../config.js';
 import { HttpError } from '../middleware/error.js';
 import { ZodError } from 'zod';
-import type { Config } from '../types.js';
+import type { ResolvedConfig } from '../types.js';
 
 export const configRouter = Router();
 
@@ -29,20 +29,21 @@ configRouter.put('/', async (req, res, next) => {
 
 configRouter.post('/test', async (_req, res) => {
   const cfg = await getConfig();
+  const resolved = resolveConfig(cfg);
   try {
     const result =
-      cfg.provider === 'ollama'
-        ? await testOllama(cfg)
-        : await testOpenAICompatible(cfg, cfg.provider);
+      resolved.provider === 'ollama'
+        ? await testOllama(resolved)
+        : await testOpenAICompatible(resolved, resolved.provider);
     res.json(result);
   } catch (err) {
     res.status(502).json({
       ok: false,
       error: {
         code:
-          cfg.provider === 'ollama'
+          resolved.provider === 'ollama'
             ? 'OLLAMA_UNREACHABLE'
-            : cfg.provider === 'deepseek'
+            : resolved.provider === 'deepseek'
               ? 'DEEPSEEK_UNREACHABLE'
               : 'OPENAI_UNREACHABLE',
         message: err instanceof Error ? err.message : String(err),
@@ -66,7 +67,7 @@ interface TestFailure {
   provider: 'ollama' | 'openai' | 'deepseek';
 }
 
-async function testOllama(cfg: Config): Promise<TestSuccess | TestFailure> {
+async function testOllama(cfg: ResolvedConfig): Promise<TestSuccess | TestFailure> {
   const url = trimSlash(cfg.ollamaUrl);
   const t0 = Date.now();
   const { statusCode, body } = await undiciRequest(`${url}/api/tags`, { method: 'GET' });
@@ -97,7 +98,7 @@ async function testOllama(cfg: Config): Promise<TestSuccess | TestFailure> {
 }
 
 async function testOpenAICompatible(
-  cfg: Config,
+  cfg: ResolvedConfig,
   provider: 'openai' | 'deepseek',
 ): Promise<TestSuccess | TestFailure> {
   const url = trimSlash(cfg.openaiBaseUrl);

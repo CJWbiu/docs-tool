@@ -15,7 +15,8 @@ const subtitle = computed(() => {
   if (configStore.loading && !c) return '正在加载配置…';
   if (configStore.error && !c) return '配置不可用，请检查后端';
   if (!c) return '未获取到 LLM 配置';
-  return formatLlmSubtitle(c.provider, c.model);
+  const pc = c.providers[c.currentProvider];
+  return formatLlmSubtitle(c.currentProvider, pc?.model ?? '');
 });
 
 async function ping(): Promise<void> {

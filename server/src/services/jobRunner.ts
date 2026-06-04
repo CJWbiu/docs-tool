@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Dispatcher } from 'undici';
-import type { Config, Job, Chunk } from '../types.js';
+import type { ResolvedConfig, Job, Chunk } from '../types.js';
 import { extractTextNodes } from './xml/parser.js';
 import { chunkize } from './chunker.js';
 import { detectChunk } from './detector.js';
@@ -11,7 +11,7 @@ import { persistLastJob, putJob } from '../store/jobStore.js';
 
 export interface RunJobOpts {
   uploadsBase: string;
-  config: Config;
+  config: ResolvedConfig;
   dispatcher?: Dispatcher;
 }
 

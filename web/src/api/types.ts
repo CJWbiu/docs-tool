@@ -5,12 +5,17 @@
 
 export type LlmProvider = 'ollama' | 'openai' | 'deepseek';
 
-export interface Config {
-  provider: LlmProvider;
-  ollamaUrl: string;
-  openaiBaseUrl: string;
-  openaiApiKey: string;
+/** 单个 LLM 提供方的配置。 */
+export interface LlmProviderConfig {
   model: string;
+  url?: string;
+  baseUrl?: string;
+  apiKey?: string;
+}
+
+export interface Config {
+  currentProvider: LlmProvider;
+  providers: Record<LlmProvider, LlmProviderConfig>;
   structuralTags: string[];
   maxChunkChars: number;
   maxConcurrentFiles: number;

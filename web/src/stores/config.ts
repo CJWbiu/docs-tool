@@ -20,11 +20,11 @@ export const useConfigStore = defineStore('config', () => {
     }
   }
 
-  async function save(patch: Partial<Config>): Promise<void> {
+  async function save(full: Config): Promise<void> {
     loading.value = true;
     error.value = null;
     try {
-      config.value = await api.putConfig(patch);
+      config.value = await api.putConfig(full);
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err);
       throw err;
