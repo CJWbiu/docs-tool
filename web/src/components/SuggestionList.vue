@@ -2,63 +2,52 @@
 import { computed } from 'vue';
 import type { Suggestion } from '@/api/types';
 
+export type ItemDecision = 'apply' | 'reject';
+
 const props = defineProps<{
   suggestions: Suggestion[];
-  selectedIds: string[];
+  decisions?: Record<string, ItemDecision>;
   readOnly?: boolean;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:selectedIds', ids: string[]): void;
+  (e: 'set-decision', payload: { id: string; decision: ItemDecision }): void;
 }>();
 
-const selectionMap = computed({
-  get: () => new Set(props.selectedIds),
-  set: (s: Set<string>) => emit('update:selectedIds', Array.from(s)),
-});
-
-function isChecked(id: string): boolean {
-  return selectionMap.value.has(id);
+function getDecision(id: string): ItemDecision | undefined {
+  return props.decisions?.[id];
 }
 
-function toggle(id: string, checked: boolean): void {
-  const next = new Set(selectionMap.value);
-  if (checked) next.add(id);
-  else next.delete(id);
-  selectionMap.value = next;
+function setDecision(id: string, decision: ItemDecision): void {
+  emit('set-decision', { id, decision });
 }
 
-function checkAll(checked: boolean): void {
-  selectionMap.value = checked ? new Set(props.suggestions.map((s) => s.id)) : new Set();
+function rowClassName({ row }: { row: Suggestion }): string {
+  const d = getDecision(row.id);
+  if (d === 'apply') return 'row-apply';
+  if (d === 'reject') return 'row-reject';
+  return '';
 }
 
-const allChecked = computed({
-  get: () => props.suggestions.length > 0 && props.suggestions.every((s) => isChecked(s.id)),
-  set: (v: boolean) => checkAll(v),
-});
-
-const someChecked = computed(() => props.suggestions.some((s) => isChecked(s.id)) && !allChecked.value);
+const tableMaxHeight = computed(() =>
+  props.readOnly ? 'min(50vh, 480px)' : 'min(58vh, 520px)',
+);
 </script>
 
 <template>
-  <el-table :data="suggestions" stripe height="60vh" empty-text="暂无建议">
-    <el-table-column v-if="!readOnly" width="55" align="center">
-      <template #header>
-        <el-checkbox v-model="allChecked" :indeterminate="someChecked" />
-      </template>
-      <template #default="{ row }">
-        <el-checkbox
-          :model-value="isChecked(row.id)"
-          @update:model-value="(v: string | number | boolean) => toggle(row.id, Boolean(v))"
-        />
-      </template>
-    </el-table-column>
+  <el-table
+    :data="suggestions"
+    stripe
+    class="suggestion-table"
+    :max-height="tableMaxHeight"
+    :row-class-name="readOnly ? undefined : rowClassName"
+    empty-text="暂无建议"
+  >
+    <el-table-column label="文件" prop="fileName" min-width="120" show-overflow-tooltip />
 
-    <el-table-column label="文件" prop="fileName" min-width="140" show-overflow-tooltip />
+    <el-table-column label="节点路径" prop="path" min-width="160" show-overflow-tooltip />
 
-    <el-table-column label="节点路径" prop="path" min-width="200" show-overflow-tooltip />
-
-    <el-table-column label="原文 → 修正" min-width="220">
+    <el-table-column label="原文 → 修正" min-width="200">
       <template #default="{ row }">
         <span class="orig">{{ row.original }}</span>
         <span class="arrow">→</span>
@@ -66,7 +55,7 @@ const someChecked = computed(() => props.suggestions.some((s) => isChecked(s.id)
       </template>
     </el-table-column>
 
-    <el-table-column label="上下文" min-width="320">
+    <el-table-column label="上下文" min-width="280">
       <template #default="{ row }">
         <span class="ctx">{{ row.contextBefore }}</span>
         <span class="hi-del">{{ row.original }}</span>
@@ -75,11 +64,57 @@ const someChecked = computed(() => props.suggestions.some((s) => isChecked(s.id)
       </template>
     </el-table-column>
 
-    <el-table-column label="原因" prop="reason" min-width="140" show-overflow-tooltip />
+    <el-table-column label="原因" prop="reason" min-width="120" show-overflow-tooltip />
+
+    <el-table-column v-if="!readOnly" label="处理方式" width="148" align="center" fixed="right">
+      <template #default="{ row }">
+        <div class="decision-actions">
+          <el-button
+            size="small"
+            :type="getDecision(row.id) === 'apply' ? 'success' : 'default'"
+            :plain="getDecision(row.id) !== 'apply'"
+            @click="setDecision(row.id, 'apply')"
+          >
+            应用
+          </el-button>
+          <el-button
+            size="small"
+            :type="getDecision(row.id) === 'reject' ? 'danger' : 'default'"
+            :plain="getDecision(row.id) !== 'reject'"
+            @click="setDecision(row.id, 'reject')"
+          >
+            拒绝
+          </el-button>
+        </div>
+      </template>
+    </el-table-column>
   </el-table>
 </template>
 
 <style scoped>
+.suggestion-table {
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.suggestion-table :deep(.el-table__header th) {
+  background: #f8fafc !important;
+}
+
+.suggestion-table :deep(.row-apply) {
+  --el-table-tr-bg-color: #f0fdf4;
+}
+
+.suggestion-table :deep(.row-reject) {
+  --el-table-tr-bg-color: #fef2f2;
+}
+
+.decision-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
 .orig {
   color: #b91c1c;
   text-decoration: line-through;

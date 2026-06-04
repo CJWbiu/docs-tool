@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, watch } from 'vue';
-import { ElMessage } from 'element-plus';
 import { useConfigStore } from '@/stores/config';
 import { api } from '@/api/client';
 import type { Config } from '@/api/types';
@@ -8,6 +7,7 @@ import RejectionList from '@/components/RejectionList.vue';
 
 const store = useConfigStore();
 const testing = ref(false);
+const activeTab = ref<'llm' | 'rejections'>('llm');
 
 async function testConnection(): Promise<void> {
   testing.value = true;
@@ -105,17 +105,27 @@ async function save(): Promise<void> {
 </script>
 
 <template>
-  <el-card v-loading="store.loading" shadow="never">
-    <template #header>
-      <span>LLM 设置</span>
-    </template>
+  <div class="page settings-view">
+    <header class="page-header">
+      <h2>系统设置</h2>
+      <p class="desc">配置 LLM 提供方与检测参数；修改后请保存并测试连接。拒绝记忆用于自动跳过重复建议。</p>
+    </header>
 
-    <el-form label-position="left" label-width="180px" @submit.prevent="save">
+    <el-card v-loading="store.loading" class="app-card settings-card" shadow="never">
+      <el-tabs v-model="activeTab" class="settings-tabs">
+        <el-tab-pane label="LLM 与检测参数" name="llm">
+          <el-form
+            class="settings-form"
+            label-position="top"
+            @submit.prevent="save"
+          >
+      <el-divider content-position="left">模型提供方</el-divider>
+
       <el-form-item label="Provider">
-        <el-radio-group v-model="form.provider">
-          <el-radio-button label="ollama">Ollama</el-radio-button>
-          <el-radio-button label="deepseek">DeepSeek</el-radio-button>
-          <el-radio-button label="openai">OpenAI</el-radio-button>
+        <el-radio-group v-model="form.provider" size="default">
+          <el-radio-button value="ollama">Ollama</el-radio-button>
+          <el-radio-button value="deepseek">DeepSeek</el-radio-button>
+          <el-radio-button value="openai">OpenAI</el-radio-button>
         </el-radio-group>
         <div class="hint">本地 Ollama、DeepSeek API，或 OpenAI / 兼容服务</div>
       </el-form-item>
@@ -181,6 +191,8 @@ async function save(): Promise<void> {
         <div v-else class="hint">OpenAI 模型名，如 gpt-4o-mini / gpt-4o</div>
       </el-form-item>
 
+      <el-divider content-position="left">检测行为</el-divider>
+
       <el-form-item label="结构块标签">
         <el-select
           v-model="form.structuralTags"
@@ -210,25 +222,55 @@ async function save(): Promise<void> {
         <el-input-number v-model="form.retries" :min="0" :max="5" />
       </el-form-item>
 
-      <el-form-item>
-        <el-button type="primary" :loading="store.loading" @click="save">保存</el-button>
-        <el-button :loading="testing" @click="testConnection">保存并测试连接</el-button>
-      </el-form-item>
-    </el-form>
-  </el-card>
+          <div class="form-actions">
+            <el-button type="primary" :loading="store.loading" @click="save">保存配置</el-button>
+            <el-button :loading="testing" @click="testConnection">保存并测试连接</el-button>
+          </div>
+          </el-form>
+        </el-tab-pane>
 
-  <RejectionList />
+        <el-tab-pane label="已自动跳过的建议（拒绝记忆）" name="rejections">
+          <RejectionList embedded />
+        </el-tab-pane>
+      </el-tabs>
+    </el-card>
+  </div>
 </template>
 
 <style scoped>
-.hint {
-  color: #6b7280;
-  font-size: 0.8rem;
-  margin-top: 0.25rem;
+.settings-tabs :deep(.el-tabs__header) {
+  margin-bottom: 1.25rem;
 }
+
+.settings-form {
+  max-width: 640px;
+}
+
+.settings-form :deep(.el-divider__text) {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  margin-top: 0.35rem;
+  line-height: 1.45;
+}
+
 code {
-  background: #f3f4f6;
-  padding: 0 4px;
-  border-radius: 3px;
+  background: #f1f5f9;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.85em;
 }
 </style>

@@ -46,6 +46,10 @@ module.exports = {
       rules: {
         'vue/multi-word-component-names': 'off',
       },
+      globals: {
+        ElMessage: 'readonly',
+        ElMessageBox: 'readonly',
+      },
     },
     {
       files: ['**/*.test.ts', '**/scripts/**/*.ts'],
