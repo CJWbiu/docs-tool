@@ -29,7 +29,7 @@ export class LlmError extends Error {
   }
 }
 
-export type LlmProvider = 'ollama' | 'openai';
+export type LlmProvider = 'ollama' | 'openai' | 'deepseek';
 
 /**
  * 上层调用 callLlm 时传入的统一参数。具体走哪个 provider 由 `provider` 决定，
@@ -39,11 +39,11 @@ export interface LlmCallOptions {
   provider: LlmProvider;
   /** Ollama 基础地址，如 http://127.0.0.1:11434。 */
   ollamaUrl: string;
-  /** OpenAI / OpenAI 兼容服务的基础地址，如 https://api.openai.com/v1。 */
+  /** OpenAI / DeepSeek 等兼容服务的基础地址。 */
   openaiBaseUrl: string;
-  /** OpenAI API key（自托管兼容服务可为空字符串）。 */
+  /** OpenAI / DeepSeek API key（自托管兼容服务可为空字符串）。 */
   openaiApiKey: string;
-  /** 模型名；Ollama 用 ollama 模型名，OpenAI 用 gpt-4o-mini 等。 */
+  /** 模型名；Ollama 用本地模型名，OpenAI 用 gpt-4o-mini，DeepSeek 用 deepseek-v4-flash 等。 */
   model: string;
   candidates: readonly PromptCandidate[];
   contextBefore?: readonly PromptContext[];
@@ -126,7 +126,7 @@ function formatErr(err: unknown): string {
  */
 export async function callLlm(opts: LlmCallOptions): Promise<LlmResult> {
   // 动态 import 避免循环引用：ollama.ts/openai.ts 也会用 llm.ts 里的工具函数
-  if (opts.provider === 'openai') {
+  if (opts.provider === 'openai' || opts.provider === 'deepseek') {
     const { callOpenAI } = await import('./openai.js');
     return callOpenAI({
       baseUrl: opts.openaiBaseUrl,
@@ -138,6 +138,9 @@ export async function callLlm(opts: LlmCallOptions): Promise<LlmResult> {
       timeoutMs: opts.timeoutMs,
       retries: opts.retries,
       dispatcher: opts.dispatcher,
+      /** V4 默认开启 thinking，校对任务需要稳定 JSON，故关闭。 */
+      disableThinking: opts.provider === 'deepseek',
+      providerLabel: opts.provider === 'deepseek' ? 'DeepSeek' : 'OpenAI',
     });
   }
   const { callOllama } = await import('./ollama.js');

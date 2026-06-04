@@ -1,5 +1,9 @@
 import type { Config } from './types.js';
 
+/** DeepSeek OpenAI 兼容 API（无 /v1 后缀）。 */
+export const DEEPSEEK_BASE_URL = 'https://api.deepseek.com';
+export const DEEPSEEK_DEFAULT_MODEL = 'deepseek-v4-flash';
+
 export const DEFAULT_CONFIG: Config = {
   provider: 'ollama',
   ollamaUrl: 'http://127.0.0.1:11434',

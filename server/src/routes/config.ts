@@ -30,13 +30,21 @@ configRouter.put('/', async (req, res, next) => {
 configRouter.post('/test', async (_req, res) => {
   const cfg = await getConfig();
   try {
-    const result = cfg.provider === 'openai' ? await testOpenAI(cfg) : await testOllama(cfg);
+    const result =
+      cfg.provider === 'ollama'
+        ? await testOllama(cfg)
+        : await testOpenAICompatible(cfg, cfg.provider);
     res.json(result);
   } catch (err) {
     res.status(502).json({
       ok: false,
       error: {
-        code: cfg.provider === 'openai' ? 'OPENAI_UNREACHABLE' : 'OLLAMA_UNREACHABLE',
+        code:
+          cfg.provider === 'ollama'
+            ? 'OLLAMA_UNREACHABLE'
+            : cfg.provider === 'deepseek'
+              ? 'DEEPSEEK_UNREACHABLE'
+              : 'OPENAI_UNREACHABLE',
         message: err instanceof Error ? err.message : String(err),
       },
     });
@@ -49,13 +57,13 @@ interface TestSuccess {
   model: string;
   modelInstalled: boolean;
   models: string[];
-  provider: 'ollama' | 'openai';
+  provider: 'ollama' | 'openai' | 'deepseek';
 }
 
 interface TestFailure {
   ok: false;
   error: { code: string; message: string };
-  provider: 'ollama' | 'openai';
+  provider: 'ollama' | 'openai' | 'deepseek';
 }
 
 async function testOllama(cfg: Config): Promise<TestSuccess | TestFailure> {
@@ -88,7 +96,10 @@ async function testOllama(cfg: Config): Promise<TestSuccess | TestFailure> {
   };
 }
 
-async function testOpenAI(cfg: Config): Promise<TestSuccess | TestFailure> {
+async function testOpenAICompatible(
+  cfg: Config,
+  provider: 'openai' | 'deepseek',
+): Promise<TestSuccess | TestFailure> {
   const url = trimSlash(cfg.openaiBaseUrl);
   const t0 = Date.now();
   const headers: Record<string, string> = { 'content-type': 'application/json' };
@@ -96,11 +107,12 @@ async function testOpenAI(cfg: Config): Promise<TestSuccess | TestFailure> {
   const { statusCode, body } = await undiciRequest(`${url}/models`, { method: 'GET', headers });
   const elapsedMs = Date.now() - t0;
   const raw = await body.text();
+  const httpCode = provider === 'deepseek' ? 'DEEPSEEK_HTTP' : 'OPENAI_HTTP';
   if (statusCode < 200 || statusCode >= 300) {
     return {
       ok: false,
-      provider: 'openai',
-      error: { code: 'OPENAI_HTTP', message: `HTTP ${statusCode}: ${raw.slice(0, 200)}` },
+      provider,
+      error: { code: httpCode, message: `HTTP ${statusCode}: ${raw.slice(0, 200)}` },
     };
   }
   let models: string[] = [];
@@ -112,7 +124,7 @@ async function testOpenAI(cfg: Config): Promise<TestSuccess | TestFailure> {
   }
   return {
     ok: true,
-    provider: 'openai',
+    provider,
     elapsedMs,
     model: cfg.model,
     modelInstalled: models.length === 0 ? true : models.includes(cfg.model),

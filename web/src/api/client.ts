@@ -18,13 +18,13 @@ export const api = {
   testConfig: (): Promise<
     | {
         ok: true;
-        provider: 'ollama' | 'openai';
+        provider: 'ollama' | 'openai' | 'deepseek';
         elapsedMs: number;
         model: string;
         modelInstalled: boolean;
         models: string[];
       }
-    | { ok: false; provider: 'ollama' | 'openai'; error: { code: string; message: string } }
+    | { ok: false; provider: 'ollama' | 'openai' | 'deepseek'; error: { code: string; message: string } }
   > => unwrap(http.post('/config/test')),
 
   uploadFiles: (files: File[]): Promise<UploadResponse> => {

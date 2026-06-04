@@ -22,6 +22,10 @@ export interface OpenAIRequest {
   timeoutMs: number;
   retries: number;
   dispatcher?: Dispatcher;
+  /** DeepSeek V4 等：关闭默认 thinking，保证 JSON 输出稳定。 */
+  disableThinking?: boolean;
+  /** runWithRetry 日志中的 provider 名称。 */
+  providerLabel?: string;
 }
 
 export async function callOpenAI(req: OpenAIRequest): Promise<LlmResult> {
@@ -30,7 +34,7 @@ export async function callOpenAI(req: OpenAIRequest): Promise<LlmResult> {
     req.contextBefore ?? [],
     req.contextAfter ?? [],
   );
-  const body = JSON.stringify({
+  const payload: Record<string, unknown> = {
     model: req.model,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
@@ -39,11 +43,15 @@ export async function callOpenAI(req: OpenAIRequest): Promise<LlmResult> {
     temperature: 0,
     response_format: { type: 'json_object' },
     stream: false,
-  });
+  };
+  if (req.disableThinking) {
+    payload.thinking = { type: 'disabled' };
+  }
+  const body = JSON.stringify(payload);
 
   const endpoint = joinUrl(req.baseUrl, '/chat/completions');
 
-  return runWithRetry('OpenAI', req.retries + 1, () =>
+  return runWithRetry(req.providerLabel ?? 'OpenAI', req.retries + 1, () =>
     once(endpoint, body, req.apiKey, req.timeoutMs, req.dispatcher),
   );
 }

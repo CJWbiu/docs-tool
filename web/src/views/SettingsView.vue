@@ -15,11 +15,16 @@ async function testConnection(): Promise<void> {
     await store.save({ ...form, structuralTags: [...form.structuralTags] });
     const result = await api.testConfig();
     if (result.ok) {
-      const providerName = result.provider === 'openai' ? 'OpenAI' : 'Ollama';
+      const providerName =
+        result.provider === 'deepseek'
+          ? 'DeepSeek'
+          : result.provider === 'openai'
+            ? 'OpenAI'
+            : 'Ollama';
       const installHint =
-        result.provider === 'openai'
-          ? `请确认账号可访问模型 ${result.model}`
-          : `请运行 ollama pull ${result.model}`;
+        result.provider === 'ollama'
+          ? `请运行 ollama pull ${result.model}`
+          : `请确认账号可访问模型 ${result.model}`;
       const hint = result.modelInstalled
         ? `${providerName} 连接成功（${result.elapsedMs}ms），模型可用`
         : `${providerName} 连接成功（${result.elapsedMs}ms），但模型 ${result.model} 未列出，${installHint}`;
@@ -51,6 +56,25 @@ const form = reactive<Config>({
 onMounted(async () => {
   await store.load();
 });
+
+watch(
+  () => form.provider,
+  (p, prev) => {
+    if (p === prev) return;
+    if (p === 'deepseek') {
+      if (form.openaiBaseUrl === 'https://api.openai.com/v1' || !form.openaiBaseUrl) {
+        form.openaiBaseUrl = 'https://api.deepseek.com';
+      }
+      if (form.model === 'qwen2.5-coder:1.5b' || form.model.startsWith('gpt-')) {
+        form.model = 'deepseek-v4-flash';
+      }
+    } else if (p === 'openai' && prev === 'deepseek') {
+      if (form.openaiBaseUrl === 'https://api.deepseek.com') {
+        form.openaiBaseUrl = 'https://api.openai.com/v1';
+      }
+    }
+  },
+);
 
 watch(
   () => store.config,
@@ -90,15 +114,33 @@ async function save(): Promise<void> {
       <el-form-item label="Provider">
         <el-radio-group v-model="form.provider">
           <el-radio-button label="ollama">Ollama</el-radio-button>
+          <el-radio-button label="deepseek">DeepSeek</el-radio-button>
           <el-radio-button label="openai">OpenAI</el-radio-button>
         </el-radio-group>
-        <div class="hint">选择本地 Ollama 或 OpenAI / OpenAI 兼容服务</div>
+        <div class="hint">本地 Ollama、DeepSeek API，或 OpenAI / 兼容服务</div>
       </el-form-item>
 
       <template v-if="form.provider === 'ollama'">
         <el-form-item label="Ollama URL">
           <el-input v-model="form.ollamaUrl" placeholder="http://127.0.0.1:11434" />
           <div class="hint">本地或远端 Ollama 服务地址，包含协议与端口</div>
+        </el-form-item>
+      </template>
+
+      <template v-else-if="form.provider === 'deepseek'">
+        <el-form-item label="DeepSeek Base URL">
+          <el-input v-model="form.openaiBaseUrl" placeholder="https://api.deepseek.com" />
+          <div class="hint">官方为 <code>https://api.deepseek.com</code>（无需 <code>/v1</code> 后缀）</div>
+        </el-form-item>
+        <el-form-item label="DeepSeek API Key">
+          <el-input
+            v-model="form.openaiApiKey"
+            type="password"
+            show-password
+            placeholder="在 platform.deepseek.com 申请"
+            autocomplete="off"
+          />
+          <div class="hint">保存到本地 <code>data/config.json</code>，请妥善保管</div>
         </el-form-item>
       </template>
 
@@ -122,10 +164,19 @@ async function save(): Promise<void> {
       <el-form-item label="模型">
         <el-input
           v-model="form.model"
-          :placeholder="form.provider === 'openai' ? 'gpt-4o-mini' : 'qwen2.5-coder:1.5b'"
+          :placeholder="
+            form.provider === 'deepseek'
+              ? 'deepseek-v4-flash'
+              : form.provider === 'openai'
+                ? 'gpt-4o-mini'
+                : 'qwen2.5-coder:1.5b'
+          "
         />
         <div v-if="form.provider === 'ollama'" class="hint">
           需先通过 <code>ollama pull &lt;model&gt;</code> 拉取
+        </div>
+        <div v-else-if="form.provider === 'deepseek'" class="hint">
+          推荐 <code>deepseek-v4-flash</code>；校对任务会自动关闭 thinking 模式
         </div>
         <div v-else class="hint">OpenAI 模型名，如 gpt-4o-mini / gpt-4o</div>
       </el-form-item>

@@ -1,12 +1,12 @@
-export type LlmProvider = 'ollama' | 'openai';
+export type LlmProvider = 'ollama' | 'openai' | 'deepseek';
 
 export interface Config {
   /** 选择哪个 LLM provider。 */
   provider: LlmProvider;
   ollamaUrl: string;
-  /** OpenAI 或兼容服务的基础地址，例如 https://api.openai.com/v1。 */
+  /** OpenAI / DeepSeek 等兼容服务的基础地址。 */
   openaiBaseUrl: string;
-  /** OpenAI API key。自托管兼容服务允许为空。 */
+  /** OpenAI / DeepSeek API key。自托管兼容服务允许为空。 */
   openaiApiKey: string;
   model: string;
   structuralTags: string[];

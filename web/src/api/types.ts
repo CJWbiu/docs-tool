@@ -3,7 +3,7 @@
  * 单向数据流：server 是真相之源；改动 API 契约时，请同步更新这里。
  */
 
-export type LlmProvider = 'ollama' | 'openai';
+export type LlmProvider = 'ollama' | 'openai' | 'deepseek';
 
 export interface Config {
   provider: LlmProvider;

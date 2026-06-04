@@ -6,7 +6,7 @@ import type { Config } from './types.js';
 
 const ConfigPatchSchema = z
   .object({
-    provider: z.enum(['ollama', 'openai']),
+    provider: z.enum(['ollama', 'openai', 'deepseek']),
     ollamaUrl: z.string().url(),
     openaiBaseUrl: z.string().url(),
     openaiApiKey: z.string(),

@@ -99,6 +99,31 @@ describe('callOpenAI', () => {
     ).rejects.toBeInstanceOf(LlmError);
   });
 
+  it('sends thinking disabled for DeepSeek V4', async () => {
+    let capturedBody = '';
+    const pool = mockAgent.get(HOST);
+    pool
+      .intercept({ path: ENDPOINT_PATH, method: 'POST' })
+      .reply((req) => {
+        capturedBody = req.body as string;
+        return { statusCode: 200, data: chatResponse({ items: [] }) };
+      });
+
+    await callOpenAI({
+      baseUrl: BASE_URL,
+      apiKey: 'sk-test',
+      model: 'deepseek-v4-flash',
+      candidates: [{ index: 0, text: 'x' }],
+      timeoutMs: 2000,
+      retries: 0,
+      dispatcher: mockAgent as unknown as Dispatcher,
+      disableThinking: true,
+    });
+
+    const parsed = JSON.parse(capturedBody) as { thinking?: { type?: string } };
+    expect(parsed.thinking).toEqual({ type: 'disabled' });
+  });
+
   it('throws LlmError when message.content is not valid JSON', async () => {
     intercept(() => ({ status: 200, body: chatResponse('not-json-at-all') }));
     intercept(() => ({ status: 200, body: chatResponse('not-json-at-all') }));
